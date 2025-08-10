@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Create Panel – Reseller Gaming</title>
+<style>
+  body{
+    margin:0;
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    background:#0a0a0a;
+    color:#fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:20px;
+  }
+  .container{
+    background:#111;
+    padding:25px 30px;
+    border-radius:16px;
+    box-shadow:0 0 20px rgba(255,0,0,.6);
+    width:100%;
+    max-width:420px;
+    animation:fadeIn .5s ease;
+  }
+  h2{
+    text-align:center;
+    color:#ff073a;
+    text-shadow:0 0 10px #ff073a;
+    margin-bottom:8px;
+  }
+  label{
+    display:block;
+    margin-bottom:6px;
+    font-weight:bold;
+    color:#ccc;
+  }
+  input,select{
+    width:100%;
+    padding:12px;
+    margin-bottom:16px;
+    border:2px solid #ff073a;
+    border-radius:10px;
+    background:#000;
+    color:#fff;
+    font-size:15px;
+    outline:none;
+    transition:.3s;
+  }
+  input:focus,select:focus{
+    box-shadow:0 0 12px #ff073a;
+  }
+  button{
+    width:100%;
+    background:#ff073a;
+    color:#fff;
+    border:none;
+    padding:14px;
+    border-radius:12px;
+    font-size:17px;
+    cursor:pointer;
+    box-shadow:0 0 12px #ff073a;
+    transition:.3s;
+  }
+  button:hover{
+    background:#ff304f;
+    box-shadow:0 0 20px #ff073a;
+  }
+  .info-box{
+    background:#1c1c1c;
+    border:1px solid #ff073a;
+    border-radius:10px;
+    padding:12px;
+    font-size:14px;
+    color:#ccc;
+    margin-top:15px;
+  }
+  /* Spinner loading */
+  .loading {
+    text-align:center;
+    margin-top:10px;
+  }
+  .spinner {
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top: 4px solid #ff073a;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    animation: spin 0.8s linear infinite;
+    margin:auto;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes fadeIn{
+    from{opacity:0;transform:scale(.95);}
+    to{opacity:1;transform:scale(1);}
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Create Panel</h2>
+  <p style="text-align:center;font-size:14px;color:#aaa;">Powered by Reseller Gaming</p>
+
+  <label>Username:</label>
+  <input type="text" id="username" placeholder="Masukkan username" required/>
+
+  <label>Domain:</label>
+  <input type="text" id="domain" placeholder="contoh: panelku.my.id" required/>
+
+  <label>PLTA:</label>
+  <input type="text" id="plta" placeholder="Masukkan API key plta" required/>
+
+  <label>Pilih Paket RAM:</label>
+  <select id="paket" required>
+    <option value="">-- Pilih Paket --</option>
+    <option value="1gb">1GB</option>
+    <option value="2gb">2GB</option>
+    <option value="3gb">3GB</option>
+    <option value="4gb">4GB</option>
+    <option value="5gb">5GB</option>
+    <option value="6gb">6GB</option>
+    <option value="7gb">7GB</option>
+    <option value="8gb">8GB</option>
+    <option value="9gb">9GB</option>
+    <option value="10gb">10GB</option>
+    <option value="unli">Unlimited</option>
+  </select>
+
+  <button onclick="createPanel()">Buat Panel</button>
+
+  <div id="loading" class="loading" style="display:none;">
+    <div class="spinner"></div>
+    <p style="color:#ff073a;">Membuat panel...</p>
+  </div>
+
+  <div id="result" class="info-box" style="display:none;"></div>
+</div>
+
+<script>
+const hargaPaket = {
+  "1gb":  { ram: 1000, disk: 1000, cpu: 40  },
+  "2gb":  { ram: 2000, disk: 1000, cpu: 60  },
+  "3gb":  { ram: 3000, disk: 2000, cpu: 80  },
+  "4gb":  { ram: 4000, disk: 2000, cpu: 100 },
+  "5gb":  { ram: 5000, disk: 3000, cpu: 120 },
+  "6gb":  { ram: 6000, disk: 3000, cpu: 140 },
+  "7gb":  { ram: 7000, disk: 4000, cpu: 160 },
+  "8gb":  { ram: 8000, disk: 4000, cpu: 180 },
+  "9gb":  { ram: 9000, disk: 5000, cpu: 200 },
+  "10gb": { ram: 10000, disk: 5000, cpu: 220 },
+  "unli": { ram: 0, disk: 0, cpu: 0 }
+};
+
+async function createPanel() {
+  const username = document.getElementById('username').value.trim();
+  const domain   = document.getElementById('domain').value.trim();
+  const plta     = document.getElementById('plta').value.trim();
+  const paket    = document.getElementById('paket').value;
+
+  if (!username || !domain || !plta || !paket) {
+    alert('Lengkapi semua kolom!');
+    return;
+  }
+
+  const conf = hargaPaket[paket];
+  const url = `https://api.nvidiabotz.xyz/pterodactyl/addpanel?domain=${encodeURIComponent(domain)}&plta=${encodeURIComponent(plta)}&username=${encodeURIComponent(username)}&disk=${conf.disk}&cpu=${conf.cpu}&ram=${conf.ram}`;
+
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    document.getElementById('loading').style.display = 'none';
+
+    // Normalisasi domain untuk link login
+    let loginLink = domain.startsWith('http') ? domain : 'https://' + domain;
+
+    // Deteksi sukses meskipun status gagal
+    let isSuccess = (res.ok && data.username) || 
+                    (data.message && data.message.toLowerCase().includes("berhasil"));
+
+    if (isSuccess) {
+      document.getElementById('result').innerHTML = `
+        <strong>Email:</strong> ${data.email || 'usename@gmai.com'}<br>
+        <strong>Username:</strong> ${data.username || username}<br>
+        <strong>Password:</strong> ${data.username || username}<br>
+        <strong>Link Login:</strong> <a href="${loginLink}" target="_blank" style="color:#ff073a;text-decoration:none;">Klik di sini</a><br>
+        <strong>Paket RAM:</strong> ${paket.toUpperCase()}
+      `;
+    } else {
+      document.getElementById('result').innerHTML = `<span style="color:red;">❌ Gagal membuat panel: ${data.message || 'Unknown error'}</span>`;
+    }
+
+    document.getElementById('result').style.display = 'block';
+
+  } catch (err) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('result').innerHTML = `<span style="color:red;">❌ Terjadi error: ${err.message}</span>`;
+    document.getElementById('result').style.display = 'block';
+  }
+}
+</script>
+</body>
+  </html>
